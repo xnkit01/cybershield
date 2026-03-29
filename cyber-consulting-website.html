@@ -1,0 +1,1728 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CyberShield — Cybersecurity Consulting for SMBs</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0A0F1E;
+    --navy-light: #111827;
+    --navy-mid: #1C2540;
+    --blue: #0057FF;
+    --blue-dim: rgba(0,87,255,0.12);
+    --blue-glow: rgba(0,87,255,0.25);
+    --white: #FFFFFF;
+    --off-white: #F7F8FA;
+    --slate: #6B7A99;
+    --slate-light: #9BA8C0;
+    --border: #E2E6EF;
+    --border-dark: rgba(255,255,255,0.07);
+    --green: #00C48C;
+    --text-dark: #0A0F1E;
+    --text-body: #3D4A6B;
+  }
+
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--off-white);
+    color: var(--text-dark);
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* Custom cursor */
+  .cursor {
+    position: fixed;
+    width: 8px; height: 8px;
+    background: var(--blue);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: transform 0.1s ease, width 0.3s ease, height 0.3s ease, background 0.3s ease;
+  }
+
+  .cursor-ring {
+    position: fixed;
+    width: 36px; height: 36px;
+    border: 1.5px solid rgba(0,87,255,0.4);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9998;
+    transform: translate(-50%, -50%);
+    transition: transform 0.15s ease, width 0.3s ease, height 0.3s ease, opacity 0.3s ease;
+  }
+
+  .cursor.hover { width: 12px; height: 12px; background: var(--blue); }
+  .cursor-ring.hover { width: 52px; height: 52px; opacity: 0.6; }
+
+  /* ─── NAVBAR ─── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    padding: 0 5%;
+    height: 68px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    transition: background 0.4s ease, box-shadow 0.4s ease, backdrop-filter 0.4s ease;
+  }
+
+  nav.scrolled {
+    background: rgba(10, 15, 30, 0.92);
+    backdrop-filter: blur(20px);
+    box-shadow: 0 1px 0 rgba(255,255,255,0.06);
+  }
+
+  .nav-logo {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--white);
+    letter-spacing: 0.3px;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .nav-logo-icon {
+    width: 28px; height: 28px;
+    background: var(--blue);
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.85rem;
+  }
+
+  .nav-logo span { color: var(--blue); }
+
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 36px;
+    list-style: none;
+  }
+
+  .nav-links a {
+    font-size: 0.85rem;
+    font-weight: 400;
+    color: var(--slate-light);
+    text-decoration: none;
+    letter-spacing: 0.2px;
+    transition: color 0.2s ease;
+    position: relative;
+  }
+
+  .nav-links a::after {
+    content: '';
+    position: absolute;
+    bottom: -3px; left: 0;
+    width: 0; height: 1px;
+    background: var(--blue);
+    transition: width 0.3s ease;
+  }
+
+  .nav-links a:hover { color: var(--white); }
+  .nav-links a:hover::after { width: 100%; }
+
+  .nav-cta {
+    background: var(--blue);
+    color: var(--white) !important;
+    padding: 9px 20px;
+    border-radius: 6px;
+    font-size: 0.82rem !important;
+    font-weight: 500 !important;
+    transition: background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease !important;
+  }
+
+  .nav-cta::after { display: none !important; }
+  .nav-cta:hover {
+    background: #0048d6 !important;
+    transform: translateY(-1px) !important;
+    box-shadow: 0 6px 20px rgba(0,87,255,0.35) !important;
+    color: var(--white) !important;
+  }
+
+  .hamburger {
+    display: none;
+    flex-direction: column;
+    gap: 5px;
+    cursor: pointer;
+    padding: 4px;
+  }
+
+  .hamburger span {
+    display: block;
+    width: 22px; height: 2px;
+    background: var(--white);
+    border-radius: 2px;
+    transition: all 0.3s ease;
+  }
+
+  .hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+  .hamburger.open span:nth-child(2) { opacity: 0; }
+  .hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+  .mobile-menu {
+    position: fixed;
+    top: 68px; left: 0; right: 0;
+    background: rgba(10,15,30,0.97);
+    backdrop-filter: blur(20px);
+    padding: 24px 5% 32px;
+    display: none;
+    flex-direction: column;
+    gap: 4px;
+    z-index: 99;
+    border-bottom: 1px solid var(--border-dark);
+    transform: translateY(-10px);
+    opacity: 0;
+    transition: transform 0.3s ease, opacity 0.3s ease;
+  }
+
+  .mobile-menu.open { display: flex; transform: translateY(0); opacity: 1; }
+
+  .mobile-menu a {
+    font-size: 1rem;
+    color: var(--slate-light);
+    text-decoration: none;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border-dark);
+    transition: color 0.2s;
+  }
+
+  .mobile-menu a:hover { color: var(--white); }
+
+  .mobile-menu .nav-cta {
+    margin-top: 12px;
+    display: inline-block;
+    text-align: center;
+    padding: 12px 20px !important;
+  }
+
+  /* ─── HERO ─── */
+  .hero {
+    background: var(--navy);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    position: relative;
+    overflow: hidden;
+    padding: 120px 5% 80px;
+  }
+
+  /* Animated grid background */
+  .hero-grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,87,255,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,87,255,0.04) 1px, transparent 1px);
+    background-size: 60px 60px;
+    animation: gridShift 20s linear infinite;
+  }
+
+  @keyframes gridShift {
+    0% { transform: translateY(0); }
+    100% { transform: translateY(60px); }
+  }
+
+  /* Glow orbs */
+  .hero-orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(80px);
+    pointer-events: none;
+  }
+
+  .hero-orb-1 {
+    width: 500px; height: 500px;
+    background: radial-gradient(circle, rgba(0,87,255,0.18) 0%, transparent 70%);
+    top: -100px; right: -100px;
+    animation: orbFloat 8s ease-in-out infinite;
+  }
+
+  .hero-orb-2 {
+    width: 300px; height: 300px;
+    background: radial-gradient(circle, rgba(0,196,140,0.1) 0%, transparent 70%);
+    bottom: 50px; left: 10%;
+    animation: orbFloat 12s ease-in-out infinite reverse;
+  }
+
+  @keyframes orbFloat {
+    0%, 100% { transform: translateY(0) scale(1); }
+    50% { transform: translateY(-30px) scale(1.05); }
+  }
+
+  .hero-content {
+    position: relative;
+    z-index: 2;
+    max-width: 640px;
+  }
+
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.68rem;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--blue);
+    border: 1px solid rgba(0,87,255,0.3);
+    background: rgba(0,87,255,0.06);
+    padding: 6px 14px;
+    border-radius: 20px;
+    margin-bottom: 28px;
+    opacity: 0;
+    animation: fadeUp 0.7s 0.2s ease forwards;
+  }
+
+  .badge-dot {
+    width: 6px; height: 6px;
+    background: var(--green);
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(0.8); }
+  }
+
+  .hero-title {
+    font-size: clamp(2.4rem, 5.5vw, 3.8rem);
+    font-weight: 600;
+    color: var(--white);
+    line-height: 1.15;
+    letter-spacing: -0.5px;
+    margin-bottom: 20px;
+    opacity: 0;
+    animation: fadeUp 0.7s 0.35s ease forwards;
+  }
+
+  .hero-title .accent { color: var(--blue); }
+  .hero-title .underline-anim {
+    position: relative;
+    display: inline-block;
+  }
+
+  .hero-title .underline-anim::after {
+    content: '';
+    position: absolute;
+    bottom: 2px; left: 0;
+    width: 100%; height: 2px;
+    background: var(--blue);
+    transform: scaleX(0);
+    transform-origin: left;
+    animation: lineReveal 0.6s 1.2s ease forwards;
+  }
+
+  @keyframes lineReveal {
+    to { transform: scaleX(1); }
+  }
+
+  .hero-sub {
+    font-size: 1.05rem;
+    font-weight: 300;
+    color: var(--slate);
+    line-height: 1.75;
+    margin-bottom: 36px;
+    max-width: 500px;
+    opacity: 0;
+    animation: fadeUp 0.7s 0.5s ease forwards;
+  }
+
+  .hero-sub strong { color: var(--slate-light); font-weight: 500; }
+
+  .hero-actions {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    flex-wrap: wrap;
+    opacity: 0;
+    animation: fadeUp 0.7s 0.65s ease forwards;
+  }
+
+  .btn-primary {
+    background: var(--blue);
+    color: var(--white);
+    font-size: 0.9rem;
+    font-weight: 500;
+    padding: 13px 28px;
+    border-radius: 7px;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+    border: none;
+    cursor: none;
+  }
+
+  .btn-primary:hover {
+    background: #0048d6;
+    transform: translateY(-2px);
+    box-shadow: 0 10px 30px rgba(0,87,255,0.4);
+  }
+
+  .btn-primary .arrow {
+    transition: transform 0.3s ease;
+  }
+
+  .btn-primary:hover .arrow { transform: translateX(4px); }
+
+  .btn-secondary {
+    color: var(--slate-light);
+    font-size: 0.88rem;
+    font-weight: 400;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: color 0.2s ease;
+    cursor: none;
+  }
+
+  .btn-secondary:hover { color: var(--white); }
+
+  .hero-stats {
+    display: flex;
+    gap: 40px;
+    margin-top: 56px;
+    padding-top: 40px;
+    border-top: 1px solid var(--border-dark);
+    flex-wrap: wrap;
+    opacity: 0;
+    animation: fadeUp 0.7s 0.8s ease forwards;
+  }
+
+  .stat-item { text-align: left; }
+
+  .stat-number {
+    font-size: 1.8rem;
+    font-weight: 600;
+    color: var(--white);
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+
+  .stat-number span { color: var(--blue); }
+
+  .stat-label {
+    font-size: 0.78rem;
+    color: var(--slate);
+    font-weight: 300;
+    letter-spacing: 0.3px;
+  }
+
+  /* Floating security card */
+  .hero-visual {
+    position: absolute;
+    right: 5%;
+    top: 50%;
+    transform: translateY(-50%);
+    opacity: 0;
+    animation: fadeLeft 0.8s 0.9s ease forwards;
+    display: none;
+  }
+
+  @media (min-width: 1000px) { .hero-visual { display: block; } }
+
+  @keyframes fadeLeft {
+    from { opacity: 0; transform: translateY(-50%) translateX(30px); }
+    to { opacity: 1; transform: translateY(-50%) translateX(0); }
+  }
+
+  .floating-card {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 16px;
+    padding: 24px;
+    width: 280px;
+    backdrop-filter: blur(20px);
+    animation: cardFloat 6s ease-in-out infinite;
+  }
+
+  @keyframes cardFloat {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-12px); }
+  }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 18px;
+  }
+
+  .card-title-sm {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--slate);
+  }
+
+  .card-status {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.7rem;
+    color: var(--green);
+  }
+
+  .status-dot {
+    width: 6px; height: 6px;
+    background: var(--green);
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+  }
+
+  .threat-list { display: flex; flex-direction: column; gap: 10px; }
+
+  .threat-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 8px;
+    padding: 10px 12px;
+  }
+
+  .threat-info { display: flex; align-items: center; gap: 10px; }
+
+  .threat-icon {
+    width: 28px; height: 28px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.85rem;
+  }
+
+  .threat-name {
+    font-size: 0.78rem;
+    color: var(--white);
+    font-weight: 500;
+  }
+
+  .threat-type {
+    font-size: 0.65rem;
+    color: var(--slate);
+    margin-top: 1px;
+  }
+
+  .threat-badge {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-weight: 500;
+  }
+
+  .badge-blocked { background: rgba(0,196,140,0.15); color: var(--green); }
+  .badge-alert { background: rgba(255,180,0,0.15); color: #FFB400; }
+  .badge-fixed { background: rgba(0,87,255,0.15); color: var(--blue); }
+
+  /* ─── SECTIONS ─── */
+  section { padding: 96px 5%; }
+
+  .section-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.68rem;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--blue);
+    margin-bottom: 14px;
+    display: block;
+  }
+
+  .section-title {
+    font-size: clamp(1.8rem, 3.5vw, 2.5rem);
+    font-weight: 600;
+    color: var(--text-dark);
+    line-height: 1.2;
+    letter-spacing: -0.3px;
+    margin-bottom: 16px;
+  }
+
+  .section-sub {
+    font-size: 1rem;
+    font-weight: 300;
+    color: var(--slate);
+    line-height: 1.7;
+    max-width: 520px;
+  }
+
+  /* ─── TRUST BAR ─── */
+  .trust-bar {
+    background: var(--navy);
+    padding: 28px 5%;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .trust-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--slate);
+    text-align: center;
+    margin-bottom: 20px;
+  }
+
+  .trust-scroll {
+    display: flex;
+    gap: 48px;
+    animation: scroll 20s linear infinite;
+    width: max-content;
+  }
+
+  .trust-scroll:hover { animation-play-state: paused; }
+
+  @keyframes scroll {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+
+  .trust-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    white-space: nowrap;
+    color: var(--slate);
+    font-size: 0.85rem;
+    font-weight: 400;
+  }
+
+  .trust-icon { font-size: 1.1rem; }
+
+  /* ─── SERVICES ─── */
+  .services { background: var(--off-white); }
+
+  .services-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 52px;
+    flex-wrap: wrap;
+    gap: 20px;
+  }
+
+  .services-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 20px;
+  }
+
+  .service-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 32px 28px;
+    transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+    position: relative;
+    overflow: hidden;
+    opacity: 0;
+    transform: translateY(24px);
+  }
+
+  .service-card.visible {
+    animation: fadeUp 0.6s ease forwards;
+  }
+
+  .service-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 20px 50px rgba(10,15,30,0.08);
+    border-color: rgba(0,87,255,0.2);
+  }
+
+  .service-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--blue);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.4s ease;
+  }
+
+  .service-card:hover::before { transform: scaleX(1); }
+
+  .service-icon-wrap {
+    width: 48px; height: 48px;
+    background: var(--blue-dim);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.3rem;
+    margin-bottom: 20px;
+    transition: background 0.3s ease, transform 0.3s ease;
+  }
+
+  .service-card:hover .service-icon-wrap {
+    background: var(--blue);
+    transform: scale(1.05);
+  }
+
+  .service-title {
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--text-dark);
+    margin-bottom: 10px;
+    letter-spacing: -0.2px;
+  }
+
+  .service-desc {
+    font-size: 0.88rem;
+    color: var(--slate);
+    line-height: 1.65;
+    font-weight: 300;
+    margin-bottom: 20px;
+  }
+
+  .service-link {
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: var(--blue);
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: gap 0.2s ease;
+  }
+
+  .service-link:hover { gap: 10px; }
+
+  /* ─── WHY US ─── */
+  .why { background: var(--navy); }
+
+  .why-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 64px;
+    align-items: center;
+  }
+
+  @media (max-width: 768px) { .why-grid { grid-template-columns: 1fr; gap: 40px; } }
+
+  .why-title { color: var(--white) !important; }
+  .why-sub { color: var(--slate) !important; }
+
+  .why-points { margin-top: 36px; display: flex; flex-direction: column; gap: 20px; }
+
+  .why-point {
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+    opacity: 0;
+    transform: translateX(-20px);
+  }
+
+  .why-point.visible {
+    animation: fadeRight 0.5s ease forwards;
+  }
+
+  @keyframes fadeRight {
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  .why-point-icon {
+    width: 36px; height: 36px;
+    background: var(--blue-dim);
+    border: 1px solid rgba(0,87,255,0.2);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .why-point-title {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--white);
+    margin-bottom: 5px;
+  }
+
+  .why-point-desc {
+    font-size: 0.84rem;
+    color: var(--slate);
+    line-height: 1.65;
+    font-weight: 300;
+  }
+
+  /* Security score card */
+  .score-card {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--border-dark);
+    border-radius: 16px;
+    padding: 32px;
+    opacity: 0;
+  }
+
+  .score-card.visible {
+    animation: fadeUp 0.7s ease forwards;
+  }
+
+  .score-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 28px;
+  }
+
+  .score-title {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.68rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--slate);
+  }
+
+  .score-date {
+    font-size: 0.75rem;
+    color: var(--slate);
+    font-weight: 300;
+  }
+
+  .score-circle-wrap {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 28px;
+  }
+
+  .score-circle {
+    position: relative;
+    width: 120px; height: 120px;
+  }
+
+  .score-circle svg { transform: rotate(-90deg); }
+
+  .score-circle-bg { fill: none; stroke: rgba(255,255,255,0.06); stroke-width: 8; }
+
+  .score-circle-fill {
+    fill: none;
+    stroke: var(--green);
+    stroke-width: 8;
+    stroke-linecap: round;
+    stroke-dasharray: 283;
+    stroke-dashoffset: 283;
+    animation: scoreReveal 1.5s 0.5s ease forwards;
+  }
+
+  @keyframes scoreReveal {
+    to { stroke-dashoffset: 80; }
+  }
+
+  .score-number {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 1.8rem;
+    font-weight: 600;
+    color: var(--white);
+    line-height: 1;
+  }
+
+  .score-label-text {
+    font-size: 0.7rem;
+    color: var(--green);
+    display: block;
+    text-align: center;
+    margin-top: 4px;
+  }
+
+  .score-breakdown { display: flex; flex-direction: column; gap: 14px; }
+
+  .score-row { display: flex; flex-direction: column; gap: 6px; }
+
+  .score-row-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .score-row-name { font-size: 0.8rem; color: var(--slate-light); font-weight: 400; }
+  .score-row-val { font-size: 0.8rem; color: var(--white); font-weight: 500; font-family: 'DM Mono', monospace; }
+
+  .score-bar-bg {
+    height: 4px;
+    background: rgba(255,255,255,0.06);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .score-bar-fill {
+    height: 100%;
+    border-radius: 2px;
+    transform-origin: left;
+    transform: scaleX(0);
+    animation: barReveal 1s ease forwards;
+  }
+
+  @keyframes barReveal { to { transform: scaleX(1); } }
+
+  /* ─── PROCESS ─── */
+  .process { background: var(--off-white); }
+
+  .process-steps {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    margin-top: 52px;
+  }
+
+  .process-step {
+    background: var(--white);
+    padding: 32px 28px;
+    position: relative;
+    transition: background 0.3s ease;
+    opacity: 0;
+  }
+
+  .process-step.visible { animation: fadeUp 0.5s ease forwards; }
+  .process-step:hover { background: #FAFBFF; }
+
+  .step-number {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 3px;
+    color: var(--blue);
+    margin-bottom: 16px;
+    display: block;
+  }
+
+  .step-icon { font-size: 1.6rem; margin-bottom: 14px; display: block; }
+
+  .step-title {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--text-dark);
+    margin-bottom: 8px;
+  }
+
+  .step-desc {
+    font-size: 0.83rem;
+    color: var(--slate);
+    line-height: 1.65;
+    font-weight: 300;
+  }
+
+  /* ─── TESTIMONIALS ─── */
+  .testimonials { background: var(--white); }
+
+  .testimonials-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 20px;
+    margin-top: 52px;
+  }
+
+  .testimonial-card {
+    background: var(--off-white);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 28px;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    opacity: 0;
+  }
+
+  .testimonial-card.visible { animation: fadeUp 0.6s ease forwards; }
+  .testimonial-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 40px rgba(10,15,30,0.06);
+  }
+
+  .testimonial-stars {
+    display: flex;
+    gap: 3px;
+    margin-bottom: 16px;
+  }
+
+  .star { color: #FFB400; font-size: 0.85rem; }
+
+  .testimonial-text {
+    font-size: 0.92rem;
+    color: var(--text-body);
+    line-height: 1.75;
+    font-weight: 300;
+    margin-bottom: 20px;
+    font-style: italic;
+  }
+
+  .testimonial-author {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .author-avatar {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    background: var(--blue-dim);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--blue);
+    flex-shrink: 0;
+  }
+
+  .author-name {
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--text-dark);
+  }
+
+  .author-role {
+    font-size: 0.75rem;
+    color: var(--slate);
+    font-weight: 300;
+  }
+
+  /* ─── CTA SECTION ─── */
+  .cta-section {
+    background: var(--navy);
+    text-align: center;
+    padding: 96px 5%;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .cta-section::before {
+    content: '';
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(0,87,255,0.12) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .cta-content { position: relative; z-index: 1; }
+
+  .cta-title {
+    font-size: clamp(1.8rem, 4vw, 2.8rem);
+    font-weight: 600;
+    color: var(--white);
+    margin-bottom: 16px;
+    letter-spacing: -0.3px;
+    line-height: 1.2;
+  }
+
+  .cta-title span { color: var(--blue); }
+
+  .cta-sub {
+    font-size: 1rem;
+    color: var(--slate);
+    font-weight: 300;
+    margin-bottom: 36px;
+    max-width: 440px;
+    margin-left: auto;
+    margin-right: auto;
+    line-height: 1.7;
+  }
+
+  .cta-actions {
+    display: flex;
+    gap: 14px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .btn-white {
+    background: var(--white);
+    color: var(--navy);
+    font-size: 0.9rem;
+    font-weight: 600;
+    padding: 13px 28px;
+    border-radius: 7px;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .btn-white:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 30px rgba(255,255,255,0.15);
+  }
+
+  .btn-outline {
+    background: transparent;
+    color: var(--slate-light);
+    font-size: 0.9rem;
+    font-weight: 400;
+    padding: 13px 28px;
+    border-radius: 7px;
+    border: 1px solid var(--border-dark);
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: border-color 0.2s ease, color 0.2s ease;
+  }
+
+  .btn-outline:hover {
+    border-color: rgba(255,255,255,0.2);
+    color: var(--white);
+  }
+
+  /* ─── FOOTER ─── */
+  footer {
+    background: #060810;
+    padding: 56px 5% 32px;
+    border-top: 1px solid var(--border-dark);
+  }
+
+  .footer-top {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr 1fr 1fr;
+    gap: 40px;
+    margin-bottom: 48px;
+  }
+
+  @media (max-width: 768px) {
+    .footer-top { grid-template-columns: 1fr 1fr; }
+  }
+
+  @media (max-width: 480px) {
+    .footer-top { grid-template-columns: 1fr; }
+  }
+
+  .footer-brand-desc {
+    font-size: 0.85rem;
+    color: var(--slate);
+    font-weight: 300;
+    line-height: 1.7;
+    margin-top: 14px;
+    margin-bottom: 20px;
+  }
+
+  .footer-col-title {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--slate);
+    margin-bottom: 16px;
+  }
+
+  .footer-links { display: flex; flex-direction: column; gap: 10px; }
+
+  .footer-links a {
+    font-size: 0.85rem;
+    color: var(--slate);
+    text-decoration: none;
+    font-weight: 300;
+    transition: color 0.2s ease;
+  }
+
+  .footer-links a:hover { color: var(--white); }
+
+  .footer-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 24px;
+    border-top: 1px solid var(--border-dark);
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .footer-copy {
+    font-size: 0.78rem;
+    color: var(--slate);
+    font-weight: 300;
+  }
+
+  .footer-copy span { color: var(--blue); }
+
+  .footer-badge {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.75rem;
+    color: var(--green);
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 1px;
+  }
+
+  /* ─── ANIMATIONS ─── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ─── RESPONSIVE ─── */
+  @media (max-width: 768px) {
+    nav { padding: 0 4%; }
+    .nav-links { display: none; }
+    .hamburger { display: flex; }
+    section { padding: 72px 4%; }
+    .hero { padding: 110px 4% 72px; }
+    .hero-stats { gap: 28px; }
+    .services-header { flex-direction: column; align-items: flex-start; }
+  }
+
+  /* Scroll reveal base */
+  .reveal { opacity: 0; transform: translateY(24px); }
+</style>
+</head>
+<body>
+
+<!-- Custom Cursor -->
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- ─── NAVBAR ─── -->
+<nav id="navbar">
+  <a href="#" class="nav-logo">
+    <div class="nav-logo-icon">🛡️</div>
+    Cyber<span>Shield</span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#services">Services</a></li>
+    <li><a href="#why">Why Us</a></li>
+    <li><a href="#process">Process</a></li>
+    <li><a href="#testimonials">Reviews</a></li>
+    <li><a href="#contact" class="nav-cta">Free Audit →</a></li>
+  </ul>
+  <div class="hamburger" id="hamburger">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<!-- Mobile Menu -->
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#services" onclick="closeMobile()">Services</a>
+  <a href="#why" onclick="closeMobile()">Why Us</a>
+  <a href="#process" onclick="closeMobile()">Process</a>
+  <a href="#testimonials" onclick="closeMobile()">Reviews</a>
+  <a href="#contact" class="nav-cta" onclick="closeMobile()">Get Free Audit →</a>
+</div>
+
+<!-- ─── HERO ─── -->
+<section class="hero" id="home">
+  <div class="hero-grid"></div>
+  <div class="hero-orb hero-orb-1"></div>
+  <div class="hero-orb hero-orb-2"></div>
+
+  <div class="hero-content">
+    <div class="hero-badge">
+      <div class="badge-dot"></div>
+      Available for New Clients
+    </div>
+    <h1 class="hero-title">
+      Protect Your Business<br>From <span class="accent underline-anim">Digital Threats</span>
+    </h1>
+    <p class="hero-sub">
+      Affordable cybersecurity consulting built for <strong>Indian SMBs</strong>. Vulnerability assessments, DPDP compliance, and security training — without the enterprise price tag.
+    </p>
+    <div class="hero-actions">
+      <a href="#contact" class="btn-primary">
+        Get Free Security Audit <span class="arrow">→</span>
+      </a>
+      <a href="#services" class="btn-secondary">
+        View Services ↓
+      </a>
+    </div>
+    <div class="hero-stats">
+      <div class="stat-item">
+        <div class="stat-number">43<span>%</span></div>
+        <div class="stat-label">of attacks target SMBs</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-number">₹0</div>
+        <div class="stat-label">cost for initial audit</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-number">24<span>h</span></div>
+        <div class="stat-label">average response time</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating visual card -->
+  <div class="hero-visual">
+    <div class="floating-card">
+      <div class="card-header">
+        <div class="card-title-sm">Security Monitor</div>
+        <div class="card-status"><div class="status-dot"></div>Live</div>
+      </div>
+      <div class="threat-list">
+        <div class="threat-item">
+          <div class="threat-info">
+            <div class="threat-icon" style="background:rgba(0,196,140,0.12)">🔒</div>
+            <div>
+              <div class="threat-name">Firewall</div>
+              <div class="threat-type">Network Layer</div>
+            </div>
+          </div>
+          <div class="threat-badge badge-blocked">Secured</div>
+        </div>
+        <div class="threat-item">
+          <div class="threat-info">
+            <div class="threat-icon" style="background:rgba(255,180,0,0.12)">⚠️</div>
+            <div>
+              <div class="threat-name">Phishing Attempt</div>
+              <div class="threat-type">Email Gateway</div>
+            </div>
+          </div>
+          <div class="threat-badge badge-alert">Alert</div>
+        </div>
+        <div class="threat-item">
+          <div class="threat-info">
+            <div class="threat-icon" style="background:rgba(0,87,255,0.12)">🛡️</div>
+            <div>
+              <div class="threat-name">Vulnerability</div>
+              <div class="threat-type">Endpoint Security</div>
+            </div>
+          </div>
+          <div class="threat-badge badge-fixed">Patched</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── TRUST BAR ─── -->
+<div class="trust-bar">
+  <div class="trust-label">Trusted by businesses across sectors</div>
+  <div style="overflow:hidden;">
+    <div class="trust-scroll">
+      <div class="trust-item"><span class="trust-icon">🏥</span> Healthcare Clinics</div>
+      <div class="trust-item"><span class="trust-icon">📊</span> CA & Finance Firms</div>
+      <div class="trust-item"><span class="trust-icon">🛒</span> E-commerce Stores</div>
+      <div class="trust-item"><span class="trust-icon">🏢</span> IT Startups</div>
+      <div class="trust-item"><span class="trust-icon">✈️</span> Travel Agencies</div>
+      <div class="trust-item"><span class="trust-icon">📱</span> Digital Agencies</div>
+      <div class="trust-item"><span class="trust-icon">🏗️</span> Real Estate Firms</div>
+      <div class="trust-item"><span class="trust-icon">📚</span> Ed-Tech Companies</div>
+      <!-- duplicate for seamless loop -->
+      <div class="trust-item"><span class="trust-icon">🏥</span> Healthcare Clinics</div>
+      <div class="trust-item"><span class="trust-icon">📊</span> CA & Finance Firms</div>
+      <div class="trust-item"><span class="trust-icon">🛒</span> E-commerce Stores</div>
+      <div class="trust-item"><span class="trust-icon">🏢</span> IT Startups</div>
+      <div class="trust-item"><span class="trust-icon">✈️</span> Travel Agencies</div>
+      <div class="trust-item"><span class="trust-icon">📱</span> Digital Agencies</div>
+      <div class="trust-item"><span class="trust-icon">🏗️</span> Real Estate Firms</div>
+      <div class="trust-item"><span class="trust-icon">📚</span> Ed-Tech Companies</div>
+    </div>
+  </div>
+</div>
+
+<!-- ─── SERVICES ─── -->
+<section class="services" id="services">
+  <div class="services-header">
+    <div>
+      <span class="section-label">What We Do</span>
+      <h2 class="section-title">Services Built for<br>Indian SMBs</h2>
+    </div>
+    <p class="section-sub">Practical cybersecurity solutions that protect your business without overcomplicating it.</p>
+  </div>
+
+  <div class="services-grid">
+    <div class="service-card">
+      <div class="service-icon-wrap">🔍</div>
+      <h3 class="service-title">Vulnerability Assessment</h3>
+      <p class="service-desc">We scan your entire digital infrastructure — networks, endpoints, web apps — to find security gaps before attackers do. Delivered as a clear, actionable report.</p>
+      <a href="#contact" class="service-link">Get assessed <span>→</span></a>
+    </div>
+    <div class="service-card">
+      <div class="service-icon-wrap">📋</div>
+      <h3 class="service-title">DPDP Act Compliance</h3>
+      <p class="service-desc">India's Digital Personal Data Protection Act is now in effect. We assess your current data practices and create a compliance roadmap so you avoid penalties.</p>
+      <a href="#contact" class="service-link">Get compliant <span>→</span></a>
+    </div>
+    <div class="service-card">
+      <div class="service-icon-wrap">🎯</div>
+      <h3 class="service-title">Phishing Simulation & Training</h3>
+      <p class="service-desc">90% of breaches start with a phishing email. We train your team to identify and report threats through real simulations and engaging workshops.</p>
+      <a href="#contact" class="service-link">Train your team <span>→</span></a>
+    </div>
+    <div class="service-card">
+      <div class="service-icon-wrap">🔐</div>
+      <h3 class="service-title">Security Architecture Review</h3>
+      <p class="service-desc">We review your existing security setup — firewalls, access controls, backups, cloud configs — and tell you exactly what to fix and in what order.</p>
+      <a href="#contact" class="service-link">Review now <span>→</span></a>
+    </div>
+    <div class="service-card">
+      <div class="service-icon-wrap">🛡️</div>
+      <h3 class="service-title">Monthly Security Retainer</h3>
+      <p class="service-desc">Ongoing monitoring, threat alerts, monthly reports, and quarterly reviews. Your dedicated cybersecurity consultant on call — for a fraction of a full-time hire.</p>
+      <a href="#contact" class="service-link">Start retainer <span>→</span></a>
+    </div>
+    <div class="service-card">
+      <div class="service-icon-wrap">🚨</div>
+      <h3 class="service-title">Incident Response</h3>
+      <p class="service-desc">Already breached or suspect something? We help you contain the damage, identify the source, recover your data, and prevent it from happening again.</p>
+      <a href="#contact" class="service-link">Get help now <span>→</span></a>
+    </div>
+  </div>
+</section>
+
+<!-- ─── WHY US ─── -->
+<section class="why" id="why">
+  <div class="why-grid">
+    <div>
+      <span class="section-label">Why CyberShield</span>
+      <h2 class="section-title why-title">Security That Speaks<br>Your Language</h2>
+      <p class="section-sub why-sub">No jargon. No overpriced retainers. Just practical protection for businesses that can't afford a breach.</p>
+      <div class="why-points">
+        <div class="why-point">
+          <div class="why-point-icon">⚡</div>
+          <div>
+            <div class="why-point-title">SMB-First Approach</div>
+            <div class="why-point-desc">Our solutions are designed specifically for small and medium businesses — not watered-down enterprise tools that are too complex and too expensive.</div>
+          </div>
+        </div>
+        <div class="why-point">
+          <div class="why-point-icon">🇮🇳</div>
+          <div>
+            <div class="why-point-title">India-Specific Compliance</div>
+            <div class="why-point-desc">We understand the DPDP Act, RBI guidelines, and sector-specific regulations that apply to your business — not generic global frameworks.</div>
+          </div>
+        </div>
+        <div class="why-point">
+          <div class="why-point-icon">💬</div>
+          <div>
+            <div class="why-point-title">Plain Language Reports</div>
+            <div class="why-point-desc">Every audit and assessment is delivered as a clear, prioritised action plan — not a 60-page technical document nobody reads.</div>
+          </div>
+        </div>
+        <div class="why-point">
+          <div class="why-point-icon">💰</div>
+          <div>
+            <div class="why-point-title">Transparent Pricing</div>
+            <div class="why-point-desc">Fixed-fee engagements with no surprises. You know exactly what you're getting and what it costs before we begin.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Score Card -->
+    <div class="score-card" id="scoreCard">
+      <div class="score-header">
+        <div class="score-title">Security Score Report</div>
+        <div class="score-date">Sample Assessment</div>
+      </div>
+      <div class="score-circle-wrap">
+        <div class="score-circle">
+          <svg viewBox="0 0 100 100" width="120" height="120">
+            <circle class="score-circle-bg" cx="50" cy="50" r="45"/>
+            <circle class="score-circle-fill" cx="50" cy="50" r="45"/>
+          </svg>
+          <div class="score-number">72</div>
+        </div>
+      </div>
+      <span class="score-label-text">Good — Improvable</span>
+      <div class="score-breakdown" style="margin-top:24px">
+        <div class="score-row">
+          <div class="score-row-header">
+            <span class="score-row-name">Network Security</span>
+            <span class="score-row-val">85%</span>
+          </div>
+          <div class="score-bar-bg">
+            <div class="score-bar-fill" style="width:85%; background:var(--green); animation-delay:0.2s;"></div>
+          </div>
+        </div>
+        <div class="score-row">
+          <div class="score-row-header">
+            <span class="score-row-name">Data Protection</span>
+            <span class="score-row-val">61%</span>
+          </div>
+          <div class="score-bar-bg">
+            <div class="score-bar-fill" style="width:61%; background:#FFB400; animation-delay:0.4s;"></div>
+          </div>
+        </div>
+        <div class="score-row">
+          <div class="score-row-header">
+            <span class="score-row-name">Access Controls</span>
+            <span class="score-row-val">78%</span>
+          </div>
+          <div class="score-bar-bg">
+            <div class="score-bar-fill" style="width:78%; background:var(--blue); animation-delay:0.6s;"></div>
+          </div>
+        </div>
+        <div class="score-row">
+          <div class="score-row-header">
+            <span class="score-row-name">Phishing Readiness</span>
+            <span class="score-row-val">45%</span>
+          </div>
+          <div class="score-bar-bg">
+            <div class="score-bar-fill" style="width:45%; background:#FF6B6B; animation-delay:0.8s;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── PROCESS ─── -->
+<section class="process" id="process">
+  <div style="text-align:center; margin-bottom:0">
+    <span class="section-label">How It Works</span>
+    <h2 class="section-title">From Zero to Secured<br>in 4 Simple Steps</h2>
+  </div>
+  <div class="process-steps">
+    <div class="process-step">
+      <span class="step-number">01</span>
+      <span class="step-icon">📞</span>
+      <div class="step-title">Free Discovery Call</div>
+      <p class="step-desc">We spend 30 minutes understanding your business, your data, your risks. No sales pitch — just honest conversation.</p>
+    </div>
+    <div class="process-step">
+      <span class="step-number">02</span>
+      <span class="step-icon">🔍</span>
+      <div class="step-title">Security Assessment</div>
+      <p class="step-desc">We audit your digital infrastructure and produce a clear risk report with prioritised findings — what's critical, what can wait.</p>
+    </div>
+    <div class="process-step">
+      <span class="step-number">03</span>
+      <span class="step-icon">🛠️</span>
+      <div class="step-title">Fix & Implement</div>
+      <p class="step-desc">We work with you to close the gaps — either guiding your team through the fixes or doing it alongside you.</p>
+    </div>
+    <div class="process-step">
+      <span class="step-number">04</span>
+      <span class="step-icon">📊</span>
+      <div class="step-title">Ongoing Protection</div>
+      <p class="step-desc">Monthly check-ins, threat monitoring, and quarterly reviews keep your security posture strong as threats evolve.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ─── TESTIMONIALS ─── -->
+<section class="testimonials" id="testimonials">
+  <div style="text-align:center">
+    <span class="section-label">What Clients Say</span>
+    <h2 class="section-title">Trusted by Business Owners<br>Across India</h2>
+  </div>
+  <div class="testimonials-grid">
+    <div class="testimonial-card">
+      <div class="testimonial-stars">★★★★★</div>
+      <p class="testimonial-text">"We had no idea how exposed our patient data was. The audit report was clear, jargon-free, and within 2 weeks we had fixed everything critical. Highly recommended."</p>
+      <div class="testimonial-author">
+        <div class="author-avatar">DR</div>
+        <div>
+          <div class="author-name">Dr. Ramesh Sharma</div>
+          <div class="author-role">Clinic Owner, Delhi</div>
+        </div>
+      </div>
+    </div>
+    <div class="testimonial-card">
+      <div class="testimonial-stars">★★★★★</div>
+      <p class="testimonial-text">"As a CA firm we handle sensitive financial data every day. CyberShield helped us become DPDP compliant and now our clients trust us even more with their information."</p>
+      <div class="testimonial-author">
+        <div class="author-avatar">PJ</div>
+        <div>
+          <div class="author-name">Priya Jain</div>
+          <div class="author-role">Chartered Accountant, Mumbai</div>
+        </div>
+      </div>
+    </div>
+    <div class="testimonial-card">
+      <div class="testimonial-stars">★★★★★</div>
+      <p class="testimonial-text">"Our team used to click on everything. After the phishing training session, they now spot suspicious emails immediately. Worth every rupee and more."</p>
+      <div class="testimonial-author">
+        <div class="author-avatar">AK</div>
+        <div>
+          <div class="author-name">Arjun Kapoor</div>
+          <div class="author-role">E-commerce Founder, Bangalore</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── CTA ─── -->
+<section class="cta-section" id="contact">
+  <div class="cta-content">
+    <span class="section-label" style="display:block; margin-bottom:14px;">Get Started Today</span>
+    <h2 class="cta-title">Your Business Deserves<br><span>Real Security</span></h2>
+    <p class="cta-sub">Start with a completely free security audit. No commitment, no invoice, no jargon — just honest insights about where you stand.</p>
+    <div class="cta-actions">
+      <a href="https://wa.me/" class="btn-white">
+        💬 WhatsApp Us
+      </a>
+      <a href="mailto:hello@cybershield.in" class="btn-outline">
+        📧 Send an Email
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ─── FOOTER ─── -->
+<footer>
+  <div class="footer-top">
+    <div>
+      <a href="#" class="nav-logo" style="text-decoration:none">
+        <div class="nav-logo-icon">🛡️</div>
+        Cyber<span>Shield</span>
+      </a>
+      <p class="footer-brand-desc">Affordable, practical cybersecurity consulting for small and medium businesses across India.</p>
+      <div style="display:flex; gap:12px;">
+        <a href="#" style="color:var(--slate); text-decoration:none; font-size:1.2rem; transition:color 0.2s" onmouseover="this.style.color='#0057FF'" onmouseout="this.style.color='#6B7A99'">in</a>
+        <a href="#" style="color:var(--slate); text-decoration:none; font-size:1.2rem; transition:color 0.2s" onmouseover="this.style.color='#0057FF'" onmouseout="this.style.color='#6B7A99'">tw</a>
+      </div>
+    </div>
+    <div>
+      <div class="footer-col-title">Services</div>
+      <div class="footer-links">
+        <a href="#services">Vulnerability Assessment</a>
+        <a href="#services">DPDP Compliance</a>
+        <a href="#services">Phishing Training</a>
+        <a href="#services">Security Retainer</a>
+        <a href="#services">Incident Response</a>
+      </div>
+    </div>
+    <div>
+      <div class="footer-col-title">Company</div>
+      <div class="footer-links">
+        <a href="#">About</a>
+        <a href="#">Process</a>
+        <a href="#">Case Studies</a>
+        <a href="#">Blog</a>
+        <a href="#contact">Contact</a>
+      </div>
+    </div>
+    <div>
+      <div class="footer-col-title">Contact</div>
+      <div class="footer-links">
+        <a href="mailto:hello@cybershield.in">hello@cybershield.in</a>
+        <a href="https://wa.me/">WhatsApp</a>
+        <a href="#">New Delhi, India</a>
+      </div>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <div class="footer-copy">© 2026 <span>CyberShield</span>. All rights reserved.</div>
+    <div class="footer-badge">
+      <div class="badge-dot" style="width:6px;height:6px;background:var(--green);border-radius:50%;animation:pulse 2s infinite;"></div>
+      All systems operational
+    </div>
+  </div>
+</footer>
+
+<script>
+  // Custom cursor
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursorRing');
+
+  document.addEventListener('mousemove', e => {
+    cursor.style.left = e.clientX + 'px';
+    cursor.style.top = e.clientY + 'px';
+    setTimeout(() => {
+      ring.style.left = e.clientX + 'px';
+      ring.style.top = e.clientY + 'px';
+    }, 80);
+  });
+
+  document.querySelectorAll('a, button, .service-card, .why-point').forEach(el => {
+    el.addEventListener('mouseenter', () => {
+      cursor.classList.add('hover');
+      ring.classList.add('hover');
+    });
+    el.addEventListener('mouseleave', () => {
+      cursor.classList.remove('hover');
+      ring.classList.remove('hover');
+    });
+  });
+
+  // Navbar scroll
+  const navbar = document.getElementById('navbar');
+  window.addEventListener('scroll', () => {
+    navbar.classList.toggle('scrolled', window.scrollY > 30);
+  });
+
+  // Hamburger
+  const hamburger = document.getElementById('hamburger');
+  const mobileMenu = document.getElementById('mobileMenu');
+
+  hamburger.addEventListener('click', () => {
+    hamburger.classList.toggle('open');
+    mobileMenu.classList.toggle('open');
+  });
+
+  function closeMobile() {
+    hamburger.classList.remove('open');
+    mobileMenu.classList.remove('open');
+  }
+
+  // Intersection Observer — scroll reveal
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry, i) => {
+      if (entry.isIntersecting) {
+        const el = entry.target;
+        const delay = el.dataset.delay || 0;
+        setTimeout(() => {
+          el.classList.add('visible');
+        }, delay);
+        observer.unobserve(el);
+      }
+    });
+  }, { threshold: 0.15 });
+
+  // Service cards
+  document.querySelectorAll('.service-card').forEach((el, i) => {
+    el.dataset.delay = i * 80;
+    observer.observe(el);
+  });
+
+  // Why points
+  document.querySelectorAll('.why-point').forEach((el, i) => {
+    el.dataset.delay = i * 100;
+    observer.observe(el);
+  });
+
+  // Score card
+  observer.observe(document.getElementById('scoreCard'));
+
+  // Process steps
+  document.querySelectorAll('.process-step').forEach((el, i) => {
+    el.dataset.delay = i * 100;
+    observer.observe(el);
+  });
+
+  // Testimonials
+  document.querySelectorAll('.testimonial-card').forEach((el, i) => {
+    el.dataset.delay = i * 120;
+    observer.observe(el);
+  });
+
+  // Smooth anchor scrolling offset for fixed nav
+  document.querySelectorAll('a[href^="#"]').forEach(link => {
+    link.addEventListener('click', e => {
+      const target = document.querySelector(link.getAttribute('href'));
+      if (target) {
+        e.preventDefault();
+        window.scrollTo({ top: target.offsetTop - 68, behavior: 'smooth' });
+      }
+    });
+  });
+</script>
+</body>
+</html>
